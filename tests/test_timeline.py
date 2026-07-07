@@ -63,8 +63,13 @@ class TestTemporal:
         report = analyze_temporal(commits)
         assert report.peak_weekday
         assert report.peak_weekday in [
-            "Monday", "Tuesday", "Wednesday", "Thursday",
-            "Friday", "Saturday", "Sunday"
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
         ]
 
     def test_streak_calculation(self):
@@ -79,9 +84,7 @@ class TestTemporal:
     def test_activity_level(self):
         commits = make_commit_set()
         report = analyze_temporal(commits)
-        assert report.activity_level in [
-            "very active", "active", "moderate", "low", "inactive"
-        ]
+        assert report.activity_level in ["very active", "active", "moderate", "low", "inactive"]
 
     def test_commit_frequency(self):
         commits = make_commit_set()

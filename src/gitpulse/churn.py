@@ -60,6 +60,7 @@ class FileChurn:
             return 0.0
         # Base score is log of commit count
         import math
+
         base = math.log2(self.commit_count + 1)
         # Recency bonus: files changed recently score higher
         recency_bonus = 1.0
@@ -179,9 +180,7 @@ def analyze_churn(commits: list[Commit]) -> ChurnReport:
     return report
 
 
-def get_churn_timeline(
-    commits: list[Commit], interval: str = "month"
-) -> dict[str, dict[str, int]]:
+def get_churn_timeline(commits: list[Commit], interval: str = "month") -> dict[str, dict[str, int]]:
     """Get file change counts over time.
 
     Args:

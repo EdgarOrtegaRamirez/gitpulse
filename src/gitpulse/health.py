@@ -165,10 +165,22 @@ def _check_commit_messages(commits: list[Commit]) -> HealthIndicator:
         msg = commit.message.strip()
 
         # Check for conventional commit format
-        if any(msg.startswith(prefix) for prefix in [
-            "feat:", "fix:", "docs:", "style:", "refactor:",
-            "test:", "chore:", "ci:", "perf:", "build:", "revert:",
-        ]):
+        if any(
+            msg.startswith(prefix)
+            for prefix in [
+                "feat:",
+                "fix:",
+                "docs:",
+                "style:",
+                "refactor:",
+                "test:",
+                "chore:",
+                "ci:",
+                "perf:",
+                "build:",
+                "revert:",
+            ]
+        ):
             conventional_pattern += 1
 
         # Check for body (multi-line)
@@ -268,8 +280,7 @@ def _check_change_sizes(commits: list[Commit]) -> HealthIndicator:
         score=max(0, min(100, score)),
         weight=1.0,
         description=(
-            f"Avg change: {avg_size:.0f} lines, "
-            f"{big_commits} large commits ({big_ratio:.1%})"
+            f"Avg change: {avg_size:.0f} lines, {big_commits} large commits ({big_ratio:.1%})"
         ),
         details={
             "avg_change_size": f"{avg_size:.0f}",
@@ -374,13 +385,9 @@ def _generate_recommendations(indicators: list[HealthIndicator]) -> list[str]:
                     "Project appears inactive. Consider merging open PRs or documenting status."
                 )
             elif indicator.name == "File Organization":
-                missing = [
-                    k for k, v in indicator.details.items() if v == "missing"
-                ]
+                missing = [k for k, v in indicator.details.items() if v == "missing"]
                 if missing:
-                    recommendations.append(
-                        f"Add missing project files: {', '.join(missing)}"
-                    )
+                    recommendations.append(f"Add missing project files: {', '.join(missing)}")
 
     if not recommendations:
         recommendations.append("Repository health looks good! Keep up the great work.")

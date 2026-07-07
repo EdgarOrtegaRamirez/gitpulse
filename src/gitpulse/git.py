@@ -205,8 +205,9 @@ def get_commits(
                 while i < len(lines):
                     numstat_line = lines[i]
                     # Check if this is the start of the next commit
-                    if (len(numstat_line) == 40 and
-                            all(c in "0123456789abcdef" for c in numstat_line)):
+                    if len(numstat_line) == 40 and all(
+                        c in "0123456789abcdef" for c in numstat_line
+                    ):
                         break
                     # Parse numstat line: "insertions\tdeletions\tfile"
                     if numstat_line.strip():
@@ -269,12 +270,14 @@ def get_file_changes(path: str, filepath: str) -> list[FileChange]:
                     status = "M"
                     if "=>" in line:
                         status = "R"
-                    changes.append(FileChange(
-                        path=filepath,
-                        insertions=0,
-                        deletions=0,
-                        status=status,
-                    ))
+                    changes.append(
+                        FileChange(
+                            path=filepath,
+                            insertions=0,
+                            deletions=0,
+                            status=status,
+                        )
+                    )
 
     return changes
 

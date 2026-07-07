@@ -111,28 +111,25 @@ def _compute_bus_factor(
             break
 
         # Find files this author owns
-        owned_files = {
-            f for f, o in file_owners.items() if o == author_name
-        }
+        owned_files = {f for f, o in file_owners.items() if o == author_name}
         owned_files = owned_files & uncovered_files
 
         if not owned_files:
             continue
 
         # Compute knowledge for this author
-        total_lines = sum(
-            author_file_counts.get(author_name, {}).get(f, 0)
-            for f in owned_files
-        )
+        total_lines = sum(author_file_counts.get(author_name, {}).get(f, 0) for f in owned_files)
 
-        selected_authors.append(AuthorKnowledge(
-            name=author_name,
-            email="",
-            files_owned=len(owned_files),
-            total_lines=total_lines,
-            ownership_ratio=len(owned_files) / total_files,
-            primary_files=sorted(owned_files)[:10],
-        ))
+        selected_authors.append(
+            AuthorKnowledge(
+                name=author_name,
+                email="",
+                files_owned=len(owned_files),
+                total_lines=total_lines,
+                ownership_ratio=len(owned_files) / total_files,
+                primary_files=sorted(owned_files)[:10],
+            )
+        )
 
         uncovered_files -= owned_files
 

@@ -56,8 +56,9 @@ class TestBusFactor:
         assert len(report.overall.authors) > 0
         # Authors should be sorted by files owned
         for i in range(len(report.overall.authors) - 1):
-            assert (report.overall.authors[i].files_owned >=
-                    report.overall.authors[i + 1].files_owned)
+            assert (
+                report.overall.authors[i].files_owned >= report.overall.authors[i + 1].files_owned
+            )
 
     def test_risk_levels(self):
         # Critical: 1 author

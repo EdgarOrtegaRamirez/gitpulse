@@ -105,23 +105,29 @@ def analyze_temporal(commits: list[Commit]) -> TemporalReport:
         for d in range(7)
     ]
 
-    report.monthly_distribution = sorted([
-        TimeSlot(
-            label=m,
-            count=c,
-            percentage=(c / total * 100) if total > 0 else 0,
-        )
-        for m, c in monthly.items()
-    ], key=lambda x: x.label)
+    report.monthly_distribution = sorted(
+        [
+            TimeSlot(
+                label=m,
+                count=c,
+                percentage=(c / total * 100) if total > 0 else 0,
+            )
+            for m, c in monthly.items()
+        ],
+        key=lambda x: x.label,
+    )
 
-    report.yearly_distribution = sorted([
-        TimeSlot(
-            label=y,
-            count=c,
-            percentage=(c / total * 100) if total > 0 else 0,
-        )
-        for y, c in yearly.items()
-    ], key=lambda x: x.label)
+    report.yearly_distribution = sorted(
+        [
+            TimeSlot(
+                label=y,
+                count=c,
+                percentage=(c / total * 100) if total > 0 else 0,
+            )
+            for y, c in yearly.items()
+        ],
+        key=lambda x: x.label,
+    )
 
     # Peak times
     if hourly:
@@ -181,7 +187,7 @@ def _current_streak(sorted_dates: list[datetime]) -> int:
 
     today = datetime.now().date()
     # Handle timezone-aware dates
-    if hasattr(sorted_dates[-1], 'tzinfo') and sorted_dates[-1].tzinfo:
+    if hasattr(sorted_dates[-1], "tzinfo") and sorted_dates[-1].tzinfo:
         today = datetime.now(timezone.utc).date()
     streak = 1
 

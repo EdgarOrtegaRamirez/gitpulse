@@ -74,8 +74,13 @@ class TestHealth:
         # With all project files
         report = analyze_health(
             commits,
-            file_list=["README.md", "LICENSE", ".gitignore", "tests/test_main.py",
-                       ".github/workflows/ci.yml"],
+            file_list=[
+                "README.md",
+                "LICENSE",
+                ".gitignore",
+                "tests/test_main.py",
+                ".github/workflows/ci.yml",
+            ],
         )
         org = next(i for i in report.indicators if i.name == "File Organization")
         assert org.score == 100.0
@@ -106,9 +111,6 @@ class TestHealth:
         assert 0 <= report.overall_score <= 100
 
     def test_many_commits(self):
-        commits = [
-            make_commit(f"c{i}", days_ago=i, files=[f"file{i}.py"])
-            for i in range(100)
-        ]
+        commits = [make_commit(f"c{i}", days_ago=i, files=[f"file{i}.py"]) for i in range(100)]
         report = analyze_health(commits)
         assert report.overall_score > 0

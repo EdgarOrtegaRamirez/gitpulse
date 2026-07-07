@@ -135,20 +135,20 @@ def analyze_coupling(
             n00 = n - n11 - n10 - n01
 
             # Phi coefficient
-            denom = math.sqrt(
-                max((n11 + n10) * (n01 + n00) * (n11 + n01) * (n10 + n00), 1)
-            )
+            denom = math.sqrt(max((n11 + n10) * (n01 + n00) * (n11 + n01) * (n10 + n00), 1))
             correlation = (n11 * n00 - n10 * n01) / denom if denom > 0 else 0.0
 
-            pairs.append(CouplingPair(
-                file_a=file_a,
-                file_b=file_b,
-                co_change_count=n11,
-                total_commits_a=len(commits_a),
-                total_commits_b=len(commits_b),
-                jaccard_similarity=jaccard,
-                correlation=correlation,
-            ))
+            pairs.append(
+                CouplingPair(
+                    file_a=file_a,
+                    file_b=file_b,
+                    co_change_count=n11,
+                    total_commits_a=len(commits_a),
+                    total_commits_b=len(commits_b),
+                    jaccard_similarity=jaccard,
+                    correlation=correlation,
+                )
+            )
 
     # Sort by Jaccard similarity descending
     report.pairs = sorted(pairs, key=lambda p: p.jaccard_similarity, reverse=True)

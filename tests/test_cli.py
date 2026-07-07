@@ -92,7 +92,15 @@ class TestCLI:
 
     def test_subcommand_help(self):
         runner = CliRunner()
-        for cmd in ["summary", "authors", "churn", "coupling", "bus-factor",
-                     "timeline", "heatmap", "report"]:
+        for cmd in [
+            "summary",
+            "authors",
+            "churn",
+            "coupling",
+            "bus-factor",
+            "timeline",
+            "heatmap",
+            "report",
+        ]:
             result = runner.invoke(cli, [cmd, "--help"])
             assert result.exit_code == 0

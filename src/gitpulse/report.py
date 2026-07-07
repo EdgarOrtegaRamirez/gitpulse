@@ -47,8 +47,7 @@ def generate_text_report(report: FullReport) -> str:
     if report.health:
         lines.append("--- Repository Health ---")
         lines.append(
-            f"  Overall Score: {report.health.overall_score:.1f}/100 "
-            f"({report.health.grade})"
+            f"  Overall Score: {report.health.overall_score:.1f}/100 ({report.health.grade})"
         )
         lines.append("")
         for ind in report.health.indicators:
@@ -76,8 +75,7 @@ def generate_text_report(report: FullReport) -> str:
         lines.append("--- Hotspot Files (most active) ---")
         for fc in report.churn.hotspots[:10]:
             lines.append(
-                f"  {fc.path:<50s} {fc.commit_count:>5d} commits, "
-                f"score={fc.hotspot_score:.2f}"
+                f"  {fc.path:<50s} {fc.commit_count:>5d} commits, score={fc.hotspot_score:.2f}"
             )
         lines.append("")
 
@@ -101,8 +99,7 @@ def generate_text_report(report: FullReport) -> str:
         lines.append(f"  Covers {bf.coverage_percentage:.1f}% of {bf.file_count} files")
         for ak in bf.authors[:5]:
             lines.append(
-                f"    {ak.name}: {ak.files_owned} files owned, "
-                f"{ak.ownership_ratio:.1%} of codebase"
+                f"    {ak.name}: {ak.files_owned} files owned, {ak.ownership_ratio:.1%} of codebase"
             )
         lines.append("")
 
@@ -136,8 +133,7 @@ def generate_markdown_report(report: FullReport) -> str:
         lines.append("## Repository Health")
         lines.append("")
         lines.append(
-            f"**Overall Score: {report.health.overall_score:.1f}/100 "
-            f"({report.health.grade})**"
+            f"**Overall Score: {report.health.overall_score:.1f}/100 ({report.health.grade})**"
         )
         lines.append("")
         lines.append("| Metric | Score | Details |")
@@ -301,8 +297,7 @@ def generate_json_report(report: FullReport) -> str:
             "coverage": round(bf.coverage_percentage, 1),
             "file_count": bf.file_count,
             "key_contributors": [
-                {"name": a.name, "files_owned": a.files_owned}
-                for a in bf.authors[:5]
+                {"name": a.name, "files_owned": a.files_owned} for a in bf.authors[:5]
             ],
         }
 

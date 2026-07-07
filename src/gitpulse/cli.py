@@ -55,14 +55,16 @@ def summary(ctx: click.Context, max_count: int | None) -> None:
     info = get_repo_info(repo)
     commits = _get_commits(repo, max_count)
 
-    console.print(Panel(
-        f"[bold]{info.name}[/bold]\n"
-        f"Branch: {info.default_branch}\n"
-        f"Commits: {info.total_commits}\n"
-        f"First commit: {info.first_commit_date}\n"
-        f"Last commit: {info.last_commit_date}",
-        title="Repository Info",
-    ))
+    console.print(
+        Panel(
+            f"[bold]{info.name}[/bold]\n"
+            f"Branch: {info.default_branch}\n"
+            f"Commits: {info.total_commits}\n"
+            f"First commit: {info.first_commit_date}\n"
+            f"Last commit: {info.last_commit_date}",
+            title="Repository Info",
+        )
+    )
 
     if commits:
         health = analyze_health(commits)
@@ -111,8 +113,7 @@ def authors(ctx: click.Context, max_count: int | None, top: int) -> None:
         )
 
     console.print(table)
-    console.print(f"\nTotal: {len(report.authors)} contributors, "
-                  f"{report.total_commits} commits")
+    console.print(f"\nTotal: {len(report.authors)} contributors, {report.total_commits} commits")
 
 
 @cli.command()
@@ -180,9 +181,11 @@ def coupling(ctx: click.Context, max_count: int | None, min_co_changes: int, top
         )
 
     console.print(table)
-    console.print(f"\nTotal coupled pairs: {len(report.pairs)} "
-                  f"(strong: {len(report.strong_couplings)}, "
-                  f"moderate: {len(report.moderate_couplings)})")
+    console.print(
+        f"\nTotal coupled pairs: {len(report.pairs)} "
+        f"(strong: {len(report.strong_couplings)}, "
+        f"moderate: {len(report.moderate_couplings)})"
+    )
 
 
 @cli.command()
@@ -203,25 +206,23 @@ def bus_factor(ctx: click.Context, max_count: int | None) -> None:
     }
     risk_color = color.get(bf.risk_level, "white")
 
-    console.print(Panel(
-        f"[bold]Bus Factor: {bf.bus_factor}[/bold]\n"
-        f"Risk Level: [{risk_color}]{bf.risk_level.upper()}[/{risk_color}]\n"
-        f"Coverage: {bf.coverage_percentage:.1f}% of {bf.file_count} files",
-        title="Bus Factor Analysis",
-    ))
+    console.print(
+        Panel(
+            f"[bold]Bus Factor: {bf.bus_factor}[/bold]\n"
+            f"Risk Level: [{risk_color}]{bf.risk_level.upper()}[/{risk_color}]\n"
+            f"Coverage: {bf.coverage_percentage:.1f}% of {bf.file_count} files",
+            title="Bus Factor Analysis",
+        )
+    )
 
     if bf.authors:
         console.print("\n[bold]Key Contributors (by files owned):[/bold]")
         for ak in bf.authors[:10]:
-            console.print(
-                f"  {ak.name:<30s} {ak.files_owned:>5d} files "
-                f"({ak.ownership_ratio:.1%})"
-            )
+            console.print(f"  {ak.name:<30s} {ak.files_owned:>5d} files ({ak.ownership_ratio:.1%})")
 
     if bf.uncovered_files:
         console.print(
-            f"\n[dim]...and {len(bf.uncovered_files)} "
-            f"files without clear ownership[/dim]"
+            f"\n[dim]...and {len(bf.uncovered_files)} files without clear ownership[/dim]"
         )
 
 
@@ -233,16 +234,18 @@ def timeline(ctx: click.Context, max_count: int | None) -> None:
     commits = _get_commits(ctx.obj["repo"], max_count)
     report = analyze_temporal(commits)
 
-    console.print(Panel(
-        f"Activity Level: [bold]{report.activity_level}[/bold]\n"
-        f"Frequency: {report.commit_frequency:.2f} commits/day\n"
-        f"Peak Hour: {report.peak_hour}\n"
-        f"Peak Day: {report.peak_weekday}\n"
-        f"Longest Streak: {report.longest_streak_days} days\n"
-        f"Current Streak: {report.current_streak_days} days\n"
-        f"Days Active: {report.total_days_active}/{report.date_range_days}",
-        title="Temporal Patterns",
-    ))
+    console.print(
+        Panel(
+            f"Activity Level: [bold]{report.activity_level}[/bold]\n"
+            f"Frequency: {report.commit_frequency:.2f} commits/day\n"
+            f"Peak Hour: {report.peak_hour}\n"
+            f"Peak Day: {report.peak_weekday}\n"
+            f"Longest Streak: {report.longest_streak_days} days\n"
+            f"Current Streak: {report.current_streak_days} days\n"
+            f"Days Active: {report.total_days_active}/{report.date_range_days}",
+            title="Temporal Patterns",
+        )
+    )
 
     # Show weekday distribution
     if report.weekday_distribution:
@@ -256,8 +259,14 @@ def timeline(ctx: click.Context, max_count: int | None) -> None:
 
 @cli.command()
 @click.option("--max-count", "-n", default=None, type=int, help="Limit commit count")
-@click.option("--format", "-f", "fmt", type=click.Choice(["text", "json", "markdown"]),
-              default="text", help="Output format")
+@click.option(
+    "--format",
+    "-f",
+    "fmt",
+    type=click.Choice(["text", "json", "markdown"]),
+    default="text",
+    help="Output format",
+)
 @click.option("--output", "-o", type=click.Path(), help="Output file (default: stdout)")
 @click.pass_context
 def report(ctx: click.Context, max_count: int | None, fmt: str, output: str | None) -> None:
@@ -298,6 +307,7 @@ def report(ctx: click.Context, max_count: int | None, fmt: str, output: str | No
 def heatmap(ctx: click.Context, max_count: int) -> None:
     """Show commit heatmap (weekday x hour)."""
     from gitpulse.timeline import get_commit_heatmap
+
     commits = _get_commits(ctx.obj["repo"], max_count)
     hm = get_commit_heatmap(commits)
 
