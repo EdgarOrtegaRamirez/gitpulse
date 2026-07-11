@@ -39,6 +39,9 @@ class TemporalReport:
     total_days_active: int = 0
     date_range_days: int = 0
 
+    off_hours_percentage: float = 0.0  # commits before 8am or after 8pm
+    weekend_percentage: float = 0.0  # commits on Saturday/Sunday
+
     @property
     def activity_level(self) -> str:
         """Classify activity level based on commit frequency."""
@@ -149,6 +152,12 @@ def analyze_temporal(commits: list[Commit]) -> TemporalReport:
         report.date_range_days = 1
 
     report.total_days_active = len(dates)
+
+    # Off-hours and weekend analysis
+    off_hours_count = sum(1 for c in commits if c.timestamp.hour < 8 or c.timestamp.hour >= 20)
+    weekend_count = sum(1 for c in commits if c.timestamp.weekday() >= 5)
+    report.off_hours_percentage = (off_hours_count / total * 100) if total > 0 else 0.0
+    report.weekend_percentage = (weekend_count / total * 100) if total > 0 else 0.0
 
     # Streak calculation
     if sorted_dates:

@@ -24,7 +24,7 @@ def make_commit(
         author_email=email,
         timestamp=datetime.now() - timedelta(days=days_ago),
         message=message,
-        files=files or ["src/main.py"],
+        files=files if files is not None else ["src/main.py"],
         insertions=insertions,
         deletions=deletions,
     )

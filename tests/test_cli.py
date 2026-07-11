@@ -101,6 +101,7 @@ class TestCLI:
             "timeline",
             "heatmap",
             "report",
+            "check",
         ]:
             result = runner.invoke(cli, [cmd, "--help"])
             assert result.exit_code == 0

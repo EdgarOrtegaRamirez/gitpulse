@@ -1,7 +1,8 @@
 """GitPulse CLI — Git Repository Analytics & Intelligence.
 
 Provides commands for analyzing git repositories including author statistics,
-file churn, change coupling, bus factor, temporal patterns, and health metrics.
+file churn, change coupling, bus factor, temporal patterns, health metrics,
+and commit message quality.
 """
 
 from __future__ import annotations
@@ -20,6 +21,7 @@ from gitpulse.churn import analyze_churn
 from gitpulse.coupling import analyze_coupling
 from gitpulse.git import get_commits, get_repo_info
 from gitpulse.health import analyze_health
+from gitpulse.message_quality import analyze_message
 from gitpulse.report import (
     FullReport,
     generate_json_report,
@@ -242,7 +244,9 @@ def timeline(ctx: click.Context, max_count: int | None) -> None:
             f"Peak Day: {report.peak_weekday}\n"
             f"Longest Streak: {report.longest_streak_days} days\n"
             f"Current Streak: {report.current_streak_days} days\n"
-            f"Days Active: {report.total_days_active}/{report.date_range_days}",
+            f"Days Active: {report.total_days_active}/{report.date_range_days}\n"
+            f"Off-Hours: {report.off_hours_percentage:.1f}%\n"
+            f"Weekend: {report.weekend_percentage:.1f}%",
             title="Temporal Patterns",
         )
     )
@@ -342,6 +346,79 @@ def heatmap(ctx: click.Context, max_count: int) -> None:
         console.print()
 
     console.print(f"\n  [dim]Scale: ░=low ... █=high (max={max_val})[/dim]")
+
+
+@cli.command()
+@click.option("--max-count", "-n", default=50, type=int, help="Limit commit count")
+@click.option("--top", "-t", default=10, type=int, help="Number of commits to show")
+@click.option("--min-score", default=0, type=int, help="Minimum quality score to highlight")
+@click.pass_context
+def check(ctx: click.Context, max_count: int, top: int, min_score: int) -> None:
+    """Analyze commit message quality for recent commits."""
+    commits = _get_commits(ctx.obj["repo"], max_count)
+    if not commits:
+        console.print("[yellow]No commits found.[/yellow]")
+        return
+
+    console.print(f"[dim]Analyzing {len(commits)} commits...[/dim]\n")
+    table = Table(title="Commit Message Quality Check")
+    table.add_column("Hash", style="dim", no_wrap=True, max_width=10)
+    table.add_column("Author", style="cyan", no_wrap=True, max_width=16)
+    table.add_column("Score", justify="right")
+    table.add_column("Subject", max_width=50)
+    table.add_column("Issues")
+
+    at_risk = 0
+    for commit in commits[:top]:
+        parts = commit.message.split("\n", 1)
+        result = analyze_message(parts[0], parts[1] if len(parts) > 1 else "")
+
+        if result.score >= 80:
+            score_str = f"[green]{result.score}[/green]"
+        elif result.score >= 50:
+            score_str = f"[yellow]{result.score}[/yellow]"
+        else:
+            score_str = f"[red]{result.score}[/red]"
+            at_risk += 1
+
+        issues = result.issues[:3]
+        issue_str = "; ".join(issues) if issues else "[dim]ok[/dim]"
+        subject = parts[0]
+        display_subject = subject[:47] + "..." if len(subject) > 50 else subject
+        table.add_row(
+            commit.hash[:8],
+            commit.author_name[:15],
+            score_str,
+            display_subject,
+            issue_str,
+        )
+
+    console.print(table)
+
+    all_scores: list[int] = []
+    for commit in commits:
+        parts = commit.message.split("\n", 1)
+        r = analyze_message(parts[0], parts[1] if len(parts) > 1 else "")
+        all_scores.append(r.score)
+
+    avg = sum(all_scores) / len(all_scores) if all_scores else 0
+    conventional_count = sum(1 for c in commits
+                             for p in [c.message.split("\n", 1)]
+                             for r in [analyze_message(p[0], p[1] if len(p) > 1 else "")]
+                             if r.is_conventional)
+    vague_count = sum(1 for c in commits
+                      for p in [c.message.split("\n", 1)]
+                      for r in [analyze_message(p[0], p[1] if len(p) > 1 else "")]
+                      if r.is_vague)
+
+    console.print(
+        f"\n[bold]Summary:[/bold] "
+        f"Avg score [bold]{avg:.0f}[/bold]/100, "
+        f"{conventional_count}/{len(commits)} conventional, "
+        f"{vague_count} vague"
+    )
+    if at_risk > 0:
+        console.print(f"\n[yellow]{at_risk} commits need attention (score < 50)[/yellow]")
 
 
 def main() -> None:

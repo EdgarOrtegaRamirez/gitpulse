@@ -117,3 +117,30 @@ class TestTemporal:
         ]
         report = analyze_temporal(commits)
         assert report.current_streak_days >= 2
+
+    def test_off_hours_percentage(self):
+        # Create commits at hour 3 (off-hours: before 8am)
+        from datetime import datetime, timezone
+
+        commits = [
+            make_commit("c1", days_ago=0),
+        ]
+        # Override timestamp to be at 3am
+        commits[0].timestamp = datetime.now(timezone.utc).replace(
+            hour=3, minute=0, second=0, microsecond=0
+        )
+        report = analyze_temporal(commits)
+        assert report.off_hours_percentage > 0
+
+    def test_weekend_percentage(self):
+        report = analyze_temporal(make_commit_set())
+        assert 0 <= report.weekend_percentage <= 100
+
+    def test_off_hours_range(self):
+        report = analyze_temporal(make_commit_set())
+        assert 0 <= report.off_hours_percentage <= 100
+
+    def test_empty_off_hours(self):
+        report = analyze_temporal([])
+        assert report.off_hours_percentage == 0.0
+        assert report.weekend_percentage == 0.0

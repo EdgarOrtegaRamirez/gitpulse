@@ -95,7 +95,10 @@ def analyze_health(
     # 5. Recency of activity
     report.indicators.append(_check_recency(commits))
 
-    # 6. File organization
+    # 6. Contributor expertise
+    report.indicators.append(_check_contributor_expertise(commits))
+
+    # 7. File organization
     if file_list:
         report.indicators.append(_check_file_organization(file_list))
 
@@ -156,57 +159,81 @@ def _check_commit_regularity(commits: list[Commit]) -> HealthIndicator:
 
 
 def _check_commit_messages(commits: list[Commit]) -> HealthIndicator:
-    """Check commit message quality (conventional commit patterns)."""
-    conventional_pattern = 0
-    has_body = 0
-    short_messages = 0
+    """Check commit message quality using detailed analysis.
+
+    Uses the message_quality module for thorough evaluation including
+    conventional format, vague detection, length checks, and more.
+    """
+    if not commits:
+        return HealthIndicator(
+            name="Commit Message Quality",
+            score=0.0,
+            description="No commits found.",
+        )
+
+    from gitpulse.message_quality import analyze_message
+
+    scores: list[int] = []
+    conventional_count = 0
+    vague_count = 0
+    short_count = 0
+    with_body = 0
 
     for commit in commits:
-        msg = commit.message.strip()
+        # Split subject and body
+        parts = commit.message.split("\n", 1)
+        subject = parts[0]
+        body = parts[1] if len(parts) > 1 else ""
 
-        # Check for conventional commit format
-        if any(
-            msg.startswith(prefix)
-            for prefix in [
-                "feat:",
-                "fix:",
-                "docs:",
-                "style:",
-                "refactor:",
-                "test:",
-                "chore:",
-                "ci:",
-                "perf:",
-                "build:",
-                "revert:",
-            ]
-        ):
-            conventional_pattern += 1
+        result = analyze_message(subject, body)
+        scores.append(result.score)
 
-        # Check for body (multi-line)
-        if "\n" in msg:
-            has_body += 1
-
-        # Check for very short messages
-        if len(msg) < 10:
-            short_messages += 1
+        if result.is_conventional:
+            conventional_count += 1
+        if result.is_vague:
+            vague_count += 1
+        if not result.length_ok:
+            short_count += 1
+        if result.has_body:
+            with_body += 1
 
     total = len(commits)
-    conventional_ratio = conventional_pattern / total if total > 0 else 0
-    short_ratio = short_messages / total if total > 0 else 0
+    avg_score = sum(scores) / total if total > 0 else 0
 
-    # Score based on conventional commit adoption
-    score = conventional_ratio * 80 + (1 - short_ratio) * 20
+    # Score based on average quality score
+    score = avg_score
+
+    # Bonus for conventional commit adoption
+    conventional_ratio = conventional_count / total
+    if conventional_ratio > 0.5:
+        score += 5
+    elif conventional_ratio > 0.3:
+        score += 3
+
+    # Penalty for vague messages
+    vague_ratio = vague_count / total
+    if vague_ratio > 0.2:
+        score -= 10
+    elif vague_ratio > 0.1:
+        score -= 5
+
+    score = max(0, min(100, score))
 
     return HealthIndicator(
         name="Commit Message Quality",
-        score=max(0, min(100, score)),
+        score=score,
         weight=1.0,
-        description=f"{conventional_pattern}/{total} commits follow conventional format",
+        description=(
+            f"Avg quality score: {avg_score:.0f}/100, "
+            f"{conventional_count}/{total} conventional commits"
+        ),
         details={
+            "avg_quality_score": f"{avg_score:.1f}",
+            "conventional_count": str(conventional_count),
             "conventional_ratio": f"{conventional_ratio:.1%}",
-            "short_messages": str(short_messages),
-            "with_body": str(has_body),
+            "vague_count": str(vague_count),
+            "short_messages": str(short_count),
+            "with_body": str(with_body),
         },
     )
 
@@ -248,6 +275,82 @@ def _check_contributor_diversity(commits: list[Commit]) -> HealthIndicator:
             "num_contributors": str(len(author_counts)),
             "diversity_ratio": f"{diversity_ratio:.3f}",
             "entropy": f"{entropy:.3f}",
+        },
+    )
+
+
+def _check_contributor_expertise(commits: list[Commit]) -> HealthIndicator:
+    """Check contributor expertise distribution.
+
+    Evaluates whether expertise is well-distributed or concentrated
+    in a few contributors. Uses commit count, file breadth, and
+    consistency to compute expertise scores per contributor.
+    """
+    from collections import defaultdict
+
+    contrib_data: dict[str, dict] = defaultdict(
+        lambda: {
+            "name": "",
+            "email": "",
+            "count": 0,
+            "insertions": 0,
+            "deletions": 0,
+            "files": set(),
+            "dates": [],
+        }
+    )
+
+    for commit in commits:
+        key = commit.author_email or commit.author_name
+        cd = contrib_data[key]
+        cd["name"] = commit.author_name
+        cd["email"] = commit.author_email
+        cd["count"] += 1
+        cd["insertions"] += commit.insertions
+        cd["deletions"] += commit.deletions
+        cd["files"].update(commit.files)
+        cd["dates"].append(commit.timestamp)
+
+    if not contrib_data:
+        return HealthIndicator(
+            name="Contributor Expertise",
+            score=50.0,
+            description="No contributors found.",
+        )
+
+    max_commits = max(cd["count"] for cd in contrib_data.values())
+    max_files = max(len(cd["files"]) for cd in contrib_data.values()) or 1
+
+    expertise_scores: list[int] = []
+    for cd in contrib_data.values():
+        dates = sorted(cd["dates"])
+        commit_score = (cd["count"] / max_commits) * 40 if max_commits > 0 else 0
+        breadth_score = (len(cd["files"]) / max_files) * 30 if max_files > 0 else 0
+
+        if len(dates) >= 2:
+            span_days = (dates[-1] - dates[0]).days + 1
+            active_days = len(set(d.date() for d in dates))
+            consistency = min(active_days / max(span_days, 1), 1.0) * 30
+        else:
+            consistency = 10 if cd["count"] >= 1 else 0
+
+        expertise_score = int(commit_score + breadth_score + consistency)
+        expertise_scores.append(min(100, max(0, expertise_score)))
+
+    # The health indicator score = average expertise across contributors
+    avg_expertise = sum(expertise_scores) / len(expertise_scores) if expertise_scores else 50
+
+    return HealthIndicator(
+        name="Contributor Expertise",
+        score=max(0, min(100, avg_expertise)),
+        weight=1.0,
+        description=(
+            f"{len(contrib_data)} contributors, "
+            f"avg expertise: {avg_expertise:.0f}/100"
+        ),
+        details={
+            "num_contributors": str(len(contrib_data)),
+            "avg_expertise": f"{avg_expertise:.1f}",
         },
     )
 
@@ -375,6 +478,11 @@ def _generate_recommendations(indicators: list[HealthIndicator]) -> list[str]:
             elif indicator.name == "Contributor Diversity":
                 recommendations.append(
                     "Consider onboarding more contributors to reduce bus factor risk."
+                )
+            elif indicator.name == "Contributor Expertise":
+                recommendations.append(
+                    "Encourage knowledge sharing across contributors to distribute expertise "
+                    "and reduce single-point-of-failure risk."
                 )
             elif indicator.name == "Change Sizes":
                 recommendations.append(

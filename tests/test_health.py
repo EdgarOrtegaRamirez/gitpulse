@@ -19,7 +19,7 @@ class TestHealth:
     def test_indicators_present(self):
         commits = make_commit_set()
         report = analyze_health(commits)
-        assert len(report.indicators) >= 5  # At least 5 indicators
+        assert len(report.indicators) >= 6  # At least 6 indicators (regularity, messages, diversity, expertise, sizes, recency)
 
     def test_indicator_scores(self):
         commits = make_commit_set()
