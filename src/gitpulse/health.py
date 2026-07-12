@@ -344,10 +344,7 @@ def _check_contributor_expertise(commits: list[Commit]) -> HealthIndicator:
         name="Contributor Expertise",
         score=max(0, min(100, avg_expertise)),
         weight=1.0,
-        description=(
-            f"{len(contrib_data)} contributors, "
-            f"avg expertise: {avg_expertise:.0f}/100"
-        ),
+        description=(f"{len(contrib_data)} contributors, avg expertise: {avg_expertise:.0f}/100"),
         details={
             "num_contributors": str(len(contrib_data)),
             "avg_expertise": f"{avg_expertise:.1f}",

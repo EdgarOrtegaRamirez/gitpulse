@@ -111,9 +111,7 @@ def analyze_message(subject: str, body: str = "") -> CommitMessageQuality:
         length_ok = False
         score -= 20
     elif len(subject_clean) > 80:
-        issues.append(
-            f"Subject too long ({len(subject_clean)} chars, recommended max 72-80)"
-        )
+        issues.append(f"Subject too long ({len(subject_clean)} chars, recommended max 72-80)")
         length_ok = False
         score -= 10
 
@@ -128,9 +126,7 @@ def analyze_message(subject: str, body: str = "") -> CommitMessageQuality:
         score -= 5
 
     # Check 5: Conventional commit format
-    conv_match = re.match(
-        r"^(\w+)(?:\(([^)]+)\))?\s*!?:\s*(.+)$", subject_clean
-    )
+    conv_match = re.match(r"^(\w+)(?:\(([^)]+)\))?\s*!?:\s*(.+)$", subject_clean)
     if conv_match:
         commit_type = conv_match.group(1).lower()
         scope = conv_match.group(2)
@@ -149,8 +145,7 @@ def analyze_message(subject: str, body: str = "") -> CommitMessageQuality:
                 score -= 10
         else:
             issues.append(
-                f"Unconventional commit type: '{commit_type}' "
-                f"(consider feat/fix/docs/etc)"
+                f"Unconventional commit type: '{commit_type}' (consider feat/fix/docs/etc)"
             )
             score -= 5
     else:
@@ -182,13 +177,10 @@ def analyze_message(subject: str, body: str = "") -> CommitMessageQuality:
 
     # Check 10: Starts with "fix" or "add" without conventional format
     if not is_conventional:
-        simple_match = re.match(
-            r"^(fix|add|update|remove|change)\s+", subject_clean, re.IGNORECASE
-        )
+        simple_match = re.match(r"^(fix|add|update|remove|change)\s+", subject_clean, re.IGNORECASE)
         if simple_match:
             issues.append(
-                "Consider using conventional commit format "
-                "(e.g., 'fix: ...' or 'feat: ...')"
+                "Consider using conventional commit format (e.g., 'fix: ...' or 'feat: ...')"
             )
             score -= 5
 

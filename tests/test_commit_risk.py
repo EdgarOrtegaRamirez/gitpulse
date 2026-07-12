@@ -75,13 +75,17 @@ class TestCommitRisk:
         commits = [
             make_commit("c1", insertions=5, deletions=3, message="feat: nice feature"),
             make_commit(
-                "c2", insertions=2000, deletions=500,
+                "c2",
+                insertions=2000,
+                deletions=500,
                 files=[f"f{i}.py" for i in range(30)],
                 message="fix",
             ),
             make_commit("c3", insertions=10, deletions=5, message=""),
             make_commit(
-                "c4", insertions=100, deletions=50,
+                "c4",
+                insertions=100,
+                deletions=50,
                 files=[f"f{i}.py" for i in range(12)],
                 message="wip",
             ),
@@ -98,8 +102,11 @@ class TestCommitRisk:
 
     def test_commit_analysis_structure(self):
         commit = make_commit(
-            "c1", insertions=10, deletions=5,
-            files=["a.py", "b.py"], message="feat: add x",
+            "c1",
+            insertions=10,
+            deletions=5,
+            files=["a.py", "b.py"],
+            message="feat: add x",
         )
         analysis = analyze_commit_risk(commit)
         assert analysis.commit.hash == "c1"

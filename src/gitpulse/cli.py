@@ -402,14 +402,20 @@ def check(ctx: click.Context, max_count: int, top: int, min_score: int) -> None:
         all_scores.append(r.score)
 
     avg = sum(all_scores) / len(all_scores) if all_scores else 0
-    conventional_count = sum(1 for c in commits
-                             for p in [c.message.split("\n", 1)]
-                             for r in [analyze_message(p[0], p[1] if len(p) > 1 else "")]
-                             if r.is_conventional)
-    vague_count = sum(1 for c in commits
-                      for p in [c.message.split("\n", 1)]
-                      for r in [analyze_message(p[0], p[1] if len(p) > 1 else "")]
-                      if r.is_vague)
+    conventional_count = sum(
+        1
+        for c in commits
+        for p in [c.message.split("\n", 1)]
+        for r in [analyze_message(p[0], p[1] if len(p) > 1 else "")]
+        if r.is_conventional
+    )
+    vague_count = sum(
+        1
+        for c in commits
+        for p in [c.message.split("\n", 1)]
+        for r in [analyze_message(p[0], p[1] if len(p) > 1 else "")]
+        if r.is_vague
+    )
 
     console.print(
         f"\n[bold]Summary:[/bold] "
